@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - 证书查询系统</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --radius-md: 0.75rem;
+            --radius-lg: 1.25rem;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Global Layout --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            width: 100%;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .btn-logout {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.2s;
+        }
+
+        .btn-logout:hover {
+            color: var(--danger);
+        }
+
+        /* --- Management Sections --- */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            padding: 1rem 1.5rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-admin {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-user {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            color: var(--text-muted);
+            background: transparent;
+        }
+
+        .btn-icon:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .btn-icon-danger:hover {
+            background-color: #fef2f2;
+            color: var(--danger);
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .modal-footer {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* --- Toast --- */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: #1e293b;
+            color: white;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <i class="ri-settings-5-fill"></i>
+            <span>管理后台</span>
+        </div>
+        <div class="user-nav">
+            <span id="adminName" style="font-weight: 500;">管理员</span>
+            <a href="javascript:void(0)" onclick="logout()" class="btn-logout">
+                <i class="ri-logout-box-r-line"></i> 退出登录
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="section-header">
+            <div>
+                <h1 style="font-size: 1.5rem; font-weight: 700;">账号管理</h1>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">浏览并管理所有可登录系统的账号信息</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="ri-user-add-line"></i> 添加新账号
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>姓名 (用户名)</th>
+                            <th>角色</th>
+                            <th>创建时间</th>
+                            <th style="text-align: right;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Add User -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle" style="font-size: 1.25rem; font-weight: 700;">添加账号</h2>
+            </div>
+            <div class="form-group">
+                <label class="form-label">姓名</label>
+                <input type="text" id="username" class="input" placeholder="输入真实姓名或用户名">
+            </div>
+            <div class="form-group">
+                <label class="form-label">工号 / 密码</label>
+                <input type="password" id="password" class="input" placeholder="建议使用工号作为初始密码">
+            </div>
+            <div class="form-group">
+                <label class="form-label">角色权限</label>
+                <select id="role" class="input">
+                    <option value="user">普通用户</option>
+                    <option value="admin">系统管理员</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: transparent; color: var(--text-muted);"
+                    onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" id="saveBtn" onclick="saveUser()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let currentEditingUser = null;
+
+        // --- Auth Check ---
+        async function checkMe() {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                if (!data.authenticated) {
+                    window.location.href = '/login';
+                } else {
+                    document.getElementById('adminName').textContent = data.user;
+                }
+            } catch (e) {
+                window.location.href = '/login';
+            }
+        }
+
+        // --- API Calls ---
+        async function fetchUsers() {
+            try {
+                const res = await fetch('/api/users');
+                if (res.status === 403) {
+                    alert('需要管理员权限，您将被重定向至主页。');
+                    window.location.href = '/';
+                    return;
+                }
+                const users = await res.json();
+                renderUsers(users);
+            } catch (e) {
+                showToast('获取用户列表失败', 'error');
+            }
+        }
+
+        function renderUsers(users) {
+            const body = document.getElementById('userTableBody');
+            body.innerHTML = '';
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                const badgeClass = u.role === 'admin' ? 'badge-admin' : 'badge-user';
+                const roleText = u.role === 'admin' ? '管理员' : '普通用户';
+
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight: 600;">${u.username}</div>
+                    </td>
+                    <td>
+                        <span class="badge ${badgeClass}">${roleText}</span>
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 0.875rem;">
+                        ${u.created_at ? new Date(u.created_at).toLocaleString() : '-'}
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn-icon" onclick="openEditModal('${u.username}', '${u.role}')" title="修改角色/密码">
+                            <i class="ri-edit-line"></i>
+                        </button>
+                        <button class="btn-icon btn-icon-danger" onclick="deleteUser('${u.username}')" title="删除">
+                            <i class="ri-delete-bin-line"></i>
+                        </button>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        async function saveUser() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            if (!username) return showToast('用户名不能为空', 'error');
+
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+
+            try {
+                let res;
+                if (currentEditingUser) {
+                    // Update
+                    res = await fetch(`/api/users/${currentEditingUser}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            new_username: username !== currentEditingUser ? username : null,
+                            password: password || null,
+                            role: role
+                        })
+                    });
+                } else {
+                    // Create
+                    if (!password) return showToast('新账号必须设置初始密码', 'error');
+                    res = await fetch('/api/users', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password, role })
+                    });
+                }
+
+                if (res.ok) {
+                    showToast(currentEditingUser ? '修改成功' : '添加成功', 'success');
+                    closeModal();
+                    fetchUsers();
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || '操作失败', 'error');
+                }
+            } catch (e) {
+                showToast('网络请求失败', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteUser(name) {
+            if (!confirm(`确定要删除账号 "${name}" 吗？此操作不可撤销。`)) return;
+
+            try {
+                const res = await fetch(`/api/users/${name}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast('已删除', 'success');
+                    fetchUsers();
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || '删除失败', 'error');
+                }
+            } catch (e) {
+                showToast('请求失败', 'error');
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        // --- UI Logic ---
+        function openAddModal() {
+            currentEditingUser = null;
+            document.getElementById('modalTitle').textContent = '添加账号';
+            document.getElementById('username').value = '';
+            document.getElementById('username').disabled = false;
+            document.getElementById('password').value = '';
+            document.getElementById('password').placeholder = '设置初始密码';
+            document.getElementById('role').value = 'user';
+            document.getElementById('userModal').style.display = 'flex';
+        }
+
+        function openEditModal(name, role) {
+            currentEditingUser = name;
+            document.getElementById('modalTitle').textContent = `修改账号: ${name}`;
+            document.getElementById('username').value = name;
+            document.getElementById('username').disabled = false; // 允许修改用户名
+            document.getElementById('password').value = '';
+            document.getElementById('password').placeholder = '留空表示不修改密码';
+            document.getElementById('role').value = role;
+            document.getElementById('userModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast-${type}`;
+            toast.style.display = 'flex';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        // Init
+        checkMe().then(fetchUsers);
+    </script>
+</body>
+
+</html>

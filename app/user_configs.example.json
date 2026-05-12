@@ -1,0 +1,9 @@
+{
+  "local_admin": {
+    "app_id": "cli_xxxxxxxxxxxxxxxx",
+    "app_secret": "your_feishu_app_secret",
+    "app_token": "your_bitable_app_token_or_wiki_token",
+    "table_id": "tblxxxxxxxxxxxxxxx",
+    "auto_update": true
+  }
+}

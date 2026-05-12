@@ -1,0 +1,5 @@
+# One host or IP per line. The generated HTTPS certificate will include these names.
+# Do not commit real private server inventory if this repository is public.
+localhost
+127.0.0.1
+# example.com

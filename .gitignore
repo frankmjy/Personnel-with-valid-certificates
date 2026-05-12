@@ -1,0 +1,53 @@
+# Runtime data and local configuration
+app/user_configs.json
+app/users.json
+app/security_config.json
+https_hosts.txt
+certs/
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Generated outputs and logs
+outputs/
+logs/
+build_output/
+runtime/
+output/
+app/output/
+app/server_log.txt
+app/server_err.txt
+*.log
+*.jsonl
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Browser/cache artifacts
+chrome_cache/
+workspace/
+screenshots/
+
+# Local one-off diagnostics and scratch scripts
+app/feishu_test.py
+app/test*.py
+app/test.png
+app/飞书*.py
+app/获取*.py
+test_*.py
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build artifacts
+dist/
+build/
+*.spec~

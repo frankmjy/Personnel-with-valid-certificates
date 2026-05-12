@@ -1,0 +1,5 @@
+{
+  "session_secret": "replace-with-a-random-64-character-secret",
+  "allowed_origins": ["*"],
+  "https_only": false
+}

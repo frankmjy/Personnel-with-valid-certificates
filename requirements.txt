@@ -1,0 +1,37 @@
+# -*- coding: utf-8 -*-
+# 核心 Web 框架与依赖
+fastapi==0.110.0
+uvicorn==0.27.1
+lark-oapi==1.5.2
+requests==2.31.0
+httpx==0.27.2
+playwright==1.41.0
+# pandas 2.x 的 Windows wheel 需要与 NumPy ABI 匹配；未锁定时容易被
+# 新版 NumPy 覆盖，导致启动时报 numpy.dtype size changed。
+numpy==1.26.4
+pandas==2.2.0
+openpyxl==3.1.2
+python-multipart==0.0.9
+psutil==5.9.8
+Pillow==10.2.0
+selenium==4.17.2
+itsdangerous==2.1.2
+websockets==12.0
+cryptography==42.0.8
+
+# 验证码识别 (核心分发依赖)
+# ddddocr 1.4.x 不支持 Python 3.12；按解释器版本选择可安装版本。
+ddddocr==1.4.11; python_version < "3.12"
+ddddocr==1.6.1; python_version >= "3.12"
+onnxruntime==1.16.3; python_version < "3.12"
+onnxruntime==1.17.3; python_version >= "3.12"
+
+# [加固] 抑制旧包警告
+setuptools<81
+
+# ---------------------------------------------------------
+# [回退策略指引]
+# 若在旧 CPU (不支持 AVX) 机器上报错 "DLL load failed":
+# 1. 尝试将 onnxruntime 回退至 1.12.0
+# 2. 尝试将 onnxruntime 回退至 1.5.2 (最老 CPU 专用)
+# ---------------------------------------------------------
